@@ -9,6 +9,27 @@ intents.message_content = True
 bot = commands.Bot(command_prefix='!', intents=intents)
 
 @bot.event
+async def on_message(message):
+    # Botun kendi mesajlarını kontrol etmesini engelle
+    if message.author.bot:
+        return
+
+    # Mesajda "https://" varsa kullanıcıyı sunucudan banla
+    if "https://" in message.content:
+        if message.guild is not None:
+            try:
+                await message.author.ban(reason="Bağlantı (https://) paylaşımı yasaktır.")
+                await message.channel.send(
+                    f"{message.author} bağlantı paylaştığı için sunucudan yasaklandı."
+                )
+            except Exception as hata:
+                await message.channel.send(f"Banlama işlemi başarısız oldu: {hata}")
+        return
+
+    # Diğer komutların (!ban vb.) çalışmaya devam etmesi için gerekli
+    await bot.process_commands(message)
+
+@bot.event
 async def on_ready():
     print(f'Giriş yapıldı:  {bot.user.name}')
 
