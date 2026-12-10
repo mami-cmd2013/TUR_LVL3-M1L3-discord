@@ -9,6 +9,15 @@ intents.message_content = True
 bot = commands.Bot(command_prefix='!', intents=intents)
 
 @bot.event
+async def on_member_join(member):
+    # Karşılama mesajı gönderme
+    for channel in member.guild.text_channels:
+        try:
+            await channel.send(f'Hoş geldiniz, {member.mention}!')
+        except Exception:
+            pass
+
+@bot.event
 async def on_message(message):
     # Botun kendi mesajlarını kontrol etmesini engelle
     if message.author.bot:
